@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#111318" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="原本をそのまま保存する、オフラインの漫画本棚。"
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <title>漫画本棚</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <main id="shelf">
+      <header class="masthead">
+        <div>
+          <p class="eyebrow">OFFLINE COMIC LIBRARY</p>
+          <h1>漫画本棚<span class="accent">.</span></h1>
+          <p id="shelfSummary" class="muted">読み込み中…</p>
+        </div>
+        <button id="openSettings" class="quiet">設定</button>
+      </header>
+      <section class="intro">
+        <div>
+          <h2>続きを、ここから。</h2>
+          <p class="muted">原本をそのまま、この端末に。</p>
+        </div>
+        <label class="button primary" for="zipInput">ZIPを取り込む</label
+        ><input
+          id="zipInput"
+          class="file-input"
+          type="file"
+          accept=".zip,application/zip"
+          multiple
+        />
+      </section>
+      <div id="fatal" class="notice danger" role="alert" hidden></div>
+      <section id="importPanel" class="panel" hidden aria-live="polite">
+        <div class="split">
+          <strong id="importName"></strong
+          ><button id="cancelImport">中断</button>
+        </div>
+        <p id="importRemaining"></p>
+        <progress id="importProgress" max="1" value="0"></progress>
+      </section>
+      <div class="toolbar">
+        <label class="search"
+          >検索<input
+            id="search"
+            type="search"
+            placeholder="タイトルで検索"
+            autocomplete="off" /></label
+        ><label
+          >並べ替え<select id="sort">
+            <option value="title">タイトル</option>
+            <option value="added">登録日時</option>
+            <option value="lastRead">最終閲覧日時</option>
+            <option value="bytes">ZIP容量</option>
+            <option value="progress">進捗</option>
+          </select></label
+        ><button id="sortDirection" aria-label="降順にする">昇順</button
+        ><button id="selectMode">複数選択</button>
+      </div>
+      <nav id="filters" class="filters" aria-label="絞り込み">
+        <button data-filter="all" aria-pressed="true">すべて</button
+        ><button data-filter="unread">未読</button
+        ><button data-filter="reading">読書途中</button
+        ><button data-filter="read">読了</button
+        ><button data-filter="favorite">お気に入り</button>
+      </nav>
+      <section id="selectionBar" class="panel" hidden>
+        <div class="split">
+          <strong id="selectedCount">0冊選択</strong
+          ><button id="selectAll">表示中をすべて選択</button>
+        </div>
+        <div class="actions">
+          <button data-bulk="favorite">お気に入りにする</button
+          ><button data-bulk="unfavorite">お気に入りを外す</button
+          ><button data-bulk="unread">未読</button
+          ><button data-bulk="read">読了</button
+          ><button data-bulk="export">ZIP書き出し</button
+          ><button data-bulk="delete" class="danger-button">削除</button>
+        </div>
+      </section>
+      <p id="resultCount" class="muted"></p>
+      <div id="bookList" class="book-list" role="list"></div>
+      <div id="empty" class="empty" hidden>
+        <h2>本棚に、最初の一冊を。</h2>
+        <p>
+          漫画のZIPを取り込むと、ここにタイトルが並びます。<br />JPEG・PNG・WebP・AVIFに対応。
+        </p>
+      </div>
+      <footer>
+        <p>
+          保存の永続性は保証されません。原本ZIPはPC・NAS等にも保管してください。
+        </p>
+        <p>長押し、または各行の「管理」で編集・書き出しができます。</p>
+        <p id="appVersion"></p>
+      </footer>
+    </main>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="messageDialog">
+      <form method="dialog">
+        <div class="split">
+          <h2 id="messageTitle"></h2>
+          <button aria-label="閉じる">閉じる</button>
+        </div>
+        <pre id="messageBody"></pre>
+      </form>
+    </dialog>
+    <dialog id="manageDialog">
+      <div class="split">
+        <h2 id="manageTitle"></h2>
+        <button id="closeManage">閉じる</button>
+      </div>
+      <div class="manage-actions">
+        <button data-action="favorite">お気に入り切替</button
+        ><button data-action="unread">未読にする</button
+        ><button data-action="read">読了にする</button
+        ><button data-action="title">タイトル編集</button
+        ><button data-action="info">ファイル情報</button
+        ><button data-action="export">原本ZIP書き出し</button
+        ><button data-action="reread">最初から読み直す</button
+        ><button data-action="reset">進捗リセット</button
+        ><button data-action="delete" class="danger-button">削除</button>
+      </div>
+    </dialog>
+    <dialog id="exportDialog">
+      <div class="split">
+        <h2>原本ZIPの書き出し</h2>
+        <button id="closeExport">閉じる</button>
+      </div>
+      <p>
+        各ボタンを1冊ずつ押し、保存を完了してください。保存先や複数ダウンロードの許可はOSによって異なります。
+      </p>
+      <div id="exportList" class="manage-actions"></div>
+    </dialog>
+    <dialog id="settingsDialog">
+      <div class="split">
+        <h2>設定とデータ</h2>
+        <button id="closeSettings">閉じる</button>
+      </div>
+      <h3>閲覧設定（全漫画共通）</h3>
+      <div class="settings-fields">
+        <label
+          >縦持ち<select id="portrait">
+            <option value="single">単ページ</option>
+            <option value="spread">見開き</option>
+          </select></label
+        ><label
+          >横持ち<select id="landscape">
+            <option value="single">単ページ</option>
+            <option value="spread">見開き</option>
+          </select></label
+        ><label
+          >前の先読み（0〜10）<input
+            id="before"
+            type="number"
+            min="0"
+            max="10" /></label
+        ><label
+          >後の先読み（0〜10）<input id="after" type="number" min="0" max="10"
+        /></label>
+      </div>
+      <p class="muted">
+        先読みはメモリ内のみ。画像エラーやメモリ予算超過時は自動で減らします。
+      </p>
+      <h3>保存容量</h3>
+      <pre id="storageInfo"></pre>
+      <button id="requestPersist">永続ストレージを要求</button>
+      <p>
+        ブラウザ・OS・端末の状態によりデータが削除される場合があります。原本と管理情報のバックアップを別途保管してください。
+      </p>
+      <h3>バックアップと復元</h3>
+      <p>
+        JSONには管理情報と設定のみを含みます。漫画の原本ZIPは含みません。復元時は一致するハッシュを照合し、未登録の漫画の情報は再取り込みまで保留します。
+      </p>
+      <div class="actions">
+        <button id="backup">管理情報JSONを保存</button
+        ><label class="button" for="restoreInput">JSONから復元</label
+        ><input
+          id="restoreInput"
+          type="file"
+          accept=".json,application/json"
+          class="file-input"
+        />
+      </div>
+      <p id="pendingCount" class="muted"></p>
+      <h3>アプリの更新</h3>
+      <p id="updateStatus"></p>
+      <div class="actions">
+        <button id="checkUpdate">更新を確認</button
+        ><button id="applyUpdate" disabled>待機中の更新を適用</button>
+      </div>
+      <p class="muted">
+        取り込み・閲覧中は適用できません。更新は管理情報や原本ZIPを削除しません。
+      </p>
+    </dialog>
+    <section id="reader" hidden aria-label="漫画ビューアー">
+      <div id="viewport"><div id="pages"></div></div>
+      <p id="readerBusy" role="status" hidden></p>
+      <div id="readerError" hidden>
+        <p id="readerErrorText" role="alert"></p>
+        <button id="errorPrev">前ページ</button
+        ><button id="errorNext">次ページ</button>
+      </div>
+      <section id="readerMenu" hidden>
+        <div class="split">
+          <button id="backShelf">本棚へ</button
+          ><strong id="readerTitle"></strong
+          ><button id="closeMenu">閉じる</button>
+        </div>
+        <div class="split">
+          <button id="prevPage">前</button><strong id="pageCount"></strong
+          ><button id="nextPage">次</button>
+        </div>
+        <input id="pageRange" aria-label="ページ" type="range" min="1" />
+        <form id="jumpForm" class="actions">
+          <input
+            id="pageNumber"
+            aria-label="移動先ページ"
+            type="number"
+            min="1"
+            required
+          /><button>移動</button
+          ><button id="showThumbs" type="button">ページ一覧</button>
+        </form>
+        <div class="settings-fields">
+          <label
+            >ページ表示<select id="readerMode">
+              <option value="single">単ページ</option>
+              <option value="spread">見開き</option>
+            </select></label
+          ><label
+            >表示サイズ<select id="sizeMode">
+              <option value="contain">画面内フィット</option>
+              <option value="width">横幅フィット</option>
+              <option value="custom">任意幅</option>
+            </select></label
+          ><label
+            >画面幅 %<input
+              id="customWidth"
+              type="number"
+              min="10"
+              max="100" /></label
+          ><label
+            >開き方向<select id="direction">
+              <option value="rtl">右開き</option>
+              <option value="ltr">左開き</option>
+            </select></label
+          >
+        </div>
+        <label class="check"
+          ><input id="firstSolo" type="checkbox" />先頭画像を単独表示</label
+        >
+        <div class="actions">
+          <button id="shiftSpread">見開きを1ページずらす</button
+          ><button id="resetZoom">拡大リセット</button
+          ><button id="readerSettings">設定</button>
+        </div>
+        <p class="muted">
+          中央タップでメニュー。左右タップでページ送り。拡大中はドラッグで移動。
+        </p>
+      </section>
+    </section>
+    <dialog id="thumbDialog">
+      <div class="split">
+        <h2>ページ一覧</h2>
+        <button id="closeThumbs">閉じる</button>
+      </div>
+      <div id="thumbList"></div>
+    </dialog>
+  </body>
+</html>
