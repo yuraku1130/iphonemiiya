@@ -25,6 +25,9 @@ class Element {
     this.events[type] = fn;
   }
   setPointerCapture() {}
+  getBoundingClientRect() {
+    return { left: this.left || 0, top: this.top || 0 };
+  }
   close() {
     this.open = false;
   }
@@ -295,6 +298,27 @@ export async function readerTests(test) {
     r.settings.size = "fit";
     r.settings.width = 100;
     await r.show(0);
+  });
+  await test("ビューアー: 安全領域で表示位置がずれてもピンチの中心を維持", async () => {
+    r.stage.left = 30;
+    r.stage.top = 78;
+    r.zoom = 2;
+    r.pan = { x: -100, y: -100 };
+    r.layout();
+    const event = (id, x) => ({
+      pointerId: id, button: 0, clientX: x + 30, clientY: 378,
+      type: "pointerup",
+    });
+    r.stage.events.pointerdown(event(1, 100));
+    r.stage.events.pointerdown(event(2, 200));
+    r.stage.events.pointermove(event(2, 250));
+    assert.equal(r.zoom, 3);
+    assert.equal(r.pan.x, -200);
+    assert.equal(r.pan.y, -300);
+    r.stage.events.pointerup(event(2, 250));
+    r.stage.events.pointerup(event(1, 100));
+    r.stage.left = 0;
+    r.stage.top = 0;
   });
   await test("ビューアー: ピンチ倍率・リセット・閲覧終了時に画像DOMを解放", async () => {
     r.zoom = 1;

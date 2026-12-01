@@ -400,7 +400,18 @@ export class Reader {
         this.move(this.settings.direction === "rtl" ? -1 : 1);
     });
     this.stage.addEventListener("contextmenu", (e) => e.preventDefault());
+    const localPointer = (e) => {
+      const rect = this.stage.getBoundingClientRect();
+      return {
+        pointerId: e.pointerId,
+        button: e.button,
+        type: e.type,
+        clientX: e.clientX - rect.left,
+        clientY: e.clientY - rect.top,
+      };
+    };
     this.stage.addEventListener("pointerdown", (e) => {
+      e = localPointer(e);
       if (e.button !== 0) return;
       this.stage.setPointerCapture(e.pointerId);
       this.points.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -427,6 +438,7 @@ export class Reader {
       }
     });
     this.stage.addEventListener("pointermove", (e) => {
+      e = localPointer(e);
       if (!this.points.has(e.pointerId) || !this.pan) return;
       this.points.set(e.pointerId, { x: e.clientX, y: e.clientY });
       const g = this.gesture;
@@ -467,6 +479,7 @@ export class Reader {
       g.y = e.clientY;
     });
     const up = (e) => {
+      e = localPointer(e);
       if (!this.points.has(e.pointerId)) return;
       this.points.delete(e.pointerId);
       if (this.points.size) return;

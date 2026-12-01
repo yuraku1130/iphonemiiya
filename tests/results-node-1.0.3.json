@@ -1,0 +1,191 @@
+{
+  "passed": 37,
+  "failed": 0,
+  "results": [
+    {
+      "name": "増分SHA-256: 既知値・ランダム入力・ブロック境界・1 MiB分割",
+      "passed": true,
+      "ms": 308
+    },
+    {
+      "name": "自然順・同順位の決定性・ZIP対象画像",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "見開き: 表紙・横長・余り・組み合わせ変更・回転時の現在ページ包含",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "拡大維持の右上アンカー: はみ出す軸・収まる軸・見開き",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "進捗・手動状態・再読の整合性",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "検索・すべての並べ替え・フィルター",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "JSON復元: 全項目の型・範囲・重複・スキーマ・未知フィールドを検証",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "画像寸法: PNG・JPEG・WebP・AVIFとピクセル上限",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "同梱ZIPライブラリ: Deflate・サブフォルダ・ZIP64・CRCエラー",
+      "passed": true,
+      "ms": 21
+    },
+    {
+      "name": "PWAシェル: 全キャッシュ資産の存在・ローカルURL・バージョン一致",
+      "passed": true,
+      "ms": 3
+    },
+    {
+      "name": "Worker取込: 1 MiB以下の分割読取・全体ArrayBuffer禁止・ZIP64・原本一致",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "複数MiBの原本コピー: 全体読取禁止と増分ハッシュ",
+      "passed": true,
+      "ms": 110
+    },
+    {
+      "name": "Worker重複判定: 同一バイトの改名ファイルのSHA-256一致",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "Worker: 空・破損・暗号化ZIPと非対応圧縮を拒否",
+      "passed": true,
+      "ms": 6
+    },
+    {
+      "name": "Worker: 指定エントリのみ展開・CRC不一致を表示可能なエラーで返す",
+      "passed": true,
+      "ms": 3
+    },
+    {
+      "name": "中断・ジャーナル復旧: 未確定データのみ削除",
+      "passed": true,
+      "ms": 15
+    },
+    {
+      "name": "容量不足例外: 未完了原本の後始末・既存本の保持",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "確定後にジャーナルが残っても原本を保全する",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "DB確定: 本・ジャーナル・保留復元を同時にコミット",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "DB失敗: トランザクション全体をロールバック",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "保留復元: ハッシュで照合・ページ範囲へ補正・確定と同時に消費",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "削除復旧: DB削除確定後に残った原本を次回掃除",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "Service Worker: 初回インストールで全資産を保存・自動skipWaitingなし",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "Service Worker: オフライン再起動とサブパスのシェル応答",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "Service Worker: 閲覧・取込中および無応答タブがあれば更新拒否",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "Service Worker: 明示操作かつ全タブが安全な場合のみ更新適用",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "Service Worker: 更新インストール失敗は検出され、待機を強制解除しない",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "ビューアー: 先読みを現在ページが引き継ぐ場合と不要処理の中断",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "ビューアー: 成功した表示だけ進捗確定・最終ページで読了",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "ビューアー: 次画像準備中は現在のDOMを保持・古い要求は破棄",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "ビューアー: 拡大率を維持し次・前とも右上、収まる軸は中央",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "ビューアー: 見開き・方向の左右配置・回転時のページ包含",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "ビューアー: 画像エラーでも現在画像を保持し位置を保存しない",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "ビューアー: 中央メニュー・左右余白タップ・左右スワイプ・拡大ドラッグ優先",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "ビューアー: ピンチ縮小は単ページ・見開きとも画面幅で停止",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "ビューアー: 安全領域で表示位置がずれてもピンチの中心を維持",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "ビューアー: ピンチ倍率・リセット・閲覧終了時に画像DOMを解放",
+      "passed": true,
+      "ms": 0
+    }
+  ]
+}

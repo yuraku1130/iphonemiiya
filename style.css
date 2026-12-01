@@ -396,11 +396,18 @@ pre {
 }
 #viewport {
   position: absolute;
-  inset: 0;
+  inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
+    env(safe-area-inset-left, 0px);
   touch-action: none;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
+}
+/* Keep pages below the system status-bar blur in installed iPhone PWAs. */
+@media (display-mode: standalone) {
+  #viewport {
+    top: calc(env(safe-area-inset-top, 0px) + 16px);
+  }
 }
 #pages {
   position: absolute;
