@@ -261,7 +261,7 @@ export async function readerTests(test) {
     assert.deepEqual(moves, []);
     r.move = move;
   });
-  await test("ビューアー: ピンチ縮小は単ページ・見開きとも画面幅で停止", async () => {
+  await test("ビューアー: ピンチ縮小は縦持ちで横幅、横持ちで高さを下限にする", async () => {
     const event = (id, x) => ({
       pointerId: id, button: 0, clientX: x, clientY: 300,
       type: "pointerup",
@@ -269,6 +269,10 @@ export async function readerTests(test) {
     for (const scenario of [
       { vw: 390, vh: 844, width: 800, height: 2400, size: "fit" },
       { vw: 844, vh: 390, width: 800, height: 1200, size: "fit" },
+      { vw: 844, vh: 390, width: 1600, height: 1200, size: "fit" },
+      { vw: 844, vh: 390, width: 2400, height: 800, size: "fit" },
+      { vw: 844, vh: 390, width: 800, height: 1200, size: "width" },
+      { vw: 844, vh: 390, width: 800, height: 1200, size: "custom" },
       { vw: 390, vh: 844, width: 1600, height: 1200, size: "fit" },
       { vw: 390, vh: 844, width: 800, height: 1200, size: "width" },
       { vw: 390, vh: 844, width: 800, height: 1200, size: "custom" },
@@ -283,13 +287,19 @@ export async function readerTests(test) {
       r.stage.events.pointerdown(event(1, 100));
       r.stage.events.pointerdown(event(2, 300));
       r.stage.events.pointermove(event(2, 101));
-      assert(Math.abs(r.drawW - scenario.vw) < 1e-8);
-      assert(Math.abs(r.pan.x) < 1e-8);
+      const landscape = scenario.vw > scenario.vh;
+      const extent = () => landscape ? r.drawH : r.drawW;
+      const limit = landscape ? scenario.vh : scenario.vw;
+      assert(Math.abs(extent() - limit) < 1e-8);
+      if (landscape) {
+        assert(Math.abs(r.pan.y) < 1e-8);
+        if (scenario.width < scenario.height) assert(r.drawW < scenario.vw);
+      } else assert(Math.abs(r.pan.x) < 1e-8);
       assert(Math.abs(r.drawH / r.drawW - scenario.height / scenario.width) < 1e-8);
       r.stage.events.pointermove(event(2, 100));
-      assert(Math.abs(r.drawW - scenario.vw) < 1e-8);
+      assert(Math.abs(extent() - limit) < 1e-8);
       r.stage.events.pointermove(event(2, 200));
-      assert(r.drawW >= scenario.vw);
+      assert(extent() >= limit);
       r.stage.events.pointerup(event(2, 200));
       r.stage.events.pointerup(event(1, 100));
     }

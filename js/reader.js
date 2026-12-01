@@ -449,7 +449,9 @@ export class Reader {
       if (this.points.size === 2 && this.pinch) {
         const p = [...this.points.values()],
           pin = this.pinch;
-        const minZoom = this.stage.clientWidth / (this.drawW / this.zoom);
+        const minZoom = this.orientation() === "landscape"
+          ? this.stage.clientHeight / (this.drawH / this.zoom)
+          : this.stage.clientWidth / (this.drawW / this.zoom);
         const zoom = Math.max(
           minZoom,
           Math.min(
