@@ -1,4 +1,4 @@
-export const VERSION = "1.0.0";
+export const VERSION = "1.0.2";
 export const LIMITS = Object.freeze({
   entryBytes: 64 * 1024 * 1024,
   pixels: 48 * 1024 * 1024,

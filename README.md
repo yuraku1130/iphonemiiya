@@ -131,3 +131,13 @@ npm test
 `node tools/package.mjs` で実装・ドキュメント・テスト一式の配布ZIPを作成できます。対象ファイルを限定し、`.local` と `node_modules` は含めません。同名の配布ZIPがある場合は上書きせず停止します。
 
 依存は[ローカル同梱zip.js 2.8.11](vendor/README.md)です。ライセンスは[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)を参照してください。
+
+## 1.0.1の表示修正
+
+iPhoneで画像上部が暗くなる原因と考えられる半透明ステータスバーの重なりを避けるため、`apple-mobile-web-app-status-bar-style` を `black-translucent` から `black` に変更しました。[Appleの仕様](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html)に従い、画像は黒いステータスバーの下に表示します。その分、画像に使える高さは小さくなります。iPhone実機では未検証です。
+
+配信後は本棚の設定から更新を適用し、アプリを完全終了してホーム画面から再起動してください。サイトデータやアプリの削除は不要です。Safariとホーム画面PWAそれぞれで、均一な白・灰色の画像を表示し、上部だけ暗くならないことを確認してください。縦横持ち、画面内・横幅フィット、ピンチ拡大とページ送りでも確認してください。公開操作は実施していません。
+
+## 1.0.2の縮小制限
+
+ピンチで縮小すると、画像全体の横幅が画面幅になったところで止まります。見開きは2枚全体で判定します。縦横比は維持します。画面内フィット・任意幅の設定や拡大リセットによる基準サイズの表示は従来どおりです。初期表示が画面幅より狭い場合、ピンチ操作時に画面幅以上へ合わせます。拡大中のページ送りは従来どおり倍率維持・右上配置です。

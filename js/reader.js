@@ -437,10 +437,11 @@ export class Reader {
       if (this.points.size === 2 && this.pinch) {
         const p = [...this.points.values()],
           pin = this.pinch;
+        const minZoom = this.stage.clientWidth / (this.drawW / this.zoom);
         const zoom = Math.max(
-          0.25,
+          minZoom,
           Math.min(
-            8,
+            Math.max(8, minZoom),
             (pin.zoom * Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)) /
               pin.distance,
           ),

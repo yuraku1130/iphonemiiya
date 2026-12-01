@@ -258,6 +258,44 @@ export async function readerTests(test) {
     assert.deepEqual(moves, []);
     r.move = move;
   });
+  await test("ビューアー: ピンチ縮小は単ページ・見開きとも画面幅で停止", async () => {
+    const event = (id, x) => ({
+      pointerId: id, button: 0, clientX: x, clientY: 300,
+      type: "pointerup",
+    });
+    for (const scenario of [
+      { vw: 390, vh: 844, width: 800, height: 2400, size: "fit" },
+      { vw: 844, vh: 390, width: 800, height: 1200, size: "fit" },
+      { vw: 390, vh: 844, width: 1600, height: 1200, size: "fit" },
+      { vw: 390, vh: 844, width: 800, height: 1200, size: "width" },
+      { vw: 390, vh: 844, width: 800, height: 1200, size: "custom" },
+    ]) {
+      r.stage.clientWidth = scenario.vw;
+      r.stage.clientHeight = scenario.vh;
+      r.natural = { width: scenario.width, height: scenario.height };
+      r.settings.size = scenario.size;
+      r.settings.width = 10;
+      r.zoom = 20;
+      r.layout(true);
+      r.stage.events.pointerdown(event(1, 100));
+      r.stage.events.pointerdown(event(2, 300));
+      r.stage.events.pointermove(event(2, 101));
+      assert(Math.abs(r.drawW - scenario.vw) < 1e-8);
+      assert(Math.abs(r.pan.x) < 1e-8);
+      assert(Math.abs(r.drawH / r.drawW - scenario.height / scenario.width) < 1e-8);
+      r.stage.events.pointermove(event(2, 100));
+      assert(Math.abs(r.drawW - scenario.vw) < 1e-8);
+      r.stage.events.pointermove(event(2, 200));
+      assert(r.drawW >= scenario.vw);
+      r.stage.events.pointerup(event(2, 200));
+      r.stage.events.pointerup(event(1, 100));
+    }
+    r.stage.clientWidth = 390;
+    r.stage.clientHeight = 844;
+    r.settings.size = "fit";
+    r.settings.width = 100;
+    await r.show(0);
+  });
   await test("ビューアー: ピンチ倍率・リセット・閲覧終了時に画像DOMを解放", async () => {
     r.zoom = 1;
     r.layout(true);
